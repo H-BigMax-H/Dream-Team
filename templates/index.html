@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>To-Do Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="To-do List Manager: a simple task manager with text formatting, weather forecast and user login.">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+</head>
+<body class="main-page">
+    <header class="header" style="--weather-bg: url('{{ url_for('static', filename=weather.bg) }}');">
+        <h1>To-Do List Manager</h1>
+        <div class="weather-info">
+        {% if weather.message %}
+            <p>{{ weather.message }}</p>
+        {% else %}
+            <p>Weather for today: {{ weather.temp }}°C</p>
+            <p> Precipitation: {{ weather.precip }}mm</p>
+        </div>
+        {% endif %}
+    </header>
+<div class="logout-btn-wrap">
+    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+</div>
+    <main>
+        <div class="toolbar">
+            <button type="button" onclick="formatText('bold')"><b>B</b></button>
+            <button type="button" onclick="formatText('italic')"><em>I</em></button>
+            <button type="button" onclick="formatText('underline')"><u>U</u></button>
+            <select onchange="applyFont(this.value)">
+                <option value="">Font</option>
+                <option value="Arial">Arial</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Courier New">Courier New</option>
+                <option value="Tahoma">Tahoma</option>
+                <option value="Times New Roman">Times New Roman</option>
+            </select>
+            <select onchange="applySize(this.value)">
+                <option value="">Size</option>
+                <option value="1">10px</option>
+                <option value="2">13px</option>
+                <option value="3">16px</option>
+                <option value="4">18px</option>
+                <option value="5">24px</option>
+                <option value="6">32px</option>
+            </select>
+            <select id="markerType" onchange="setMarkerType(this.value)">
+                <option value="checkbox">☑ Checkboxes</option>
+                <option value="bullet">• Bullets</option>
+                <option value="numbered">1. Numbered</option>
+            </select>
+            <button type="button" onclick="downloadTask()">Download</button>
+        </div>
+        <div class="main">
+            <form id="new-task-form" action="/add" method="post">
+                <div id="editor" class="editor" contenteditable="true" data-placeholder="Enter a new task"></div>
+                <input type="hidden" name="task" id="task-input">
+                <input type="hidden" name="marker_type" id="marker-type-input" value="checkbox">
+                <button type="submit">Add Task</button>
+            </form>
+            <div id="tasks-container">
+                {% for task in tasks %}
+                {% set task_id = task.get('id', loop.index0) %}
+                {% set marker = task.get('marker_type', 'checkbox') %}
+                <div class="task-card">
+                    <div class="task-content" data-marker-type="{{ marker }}" data-task-id="{{ task_id }}">
+                        {% if marker == 'bullet' %}
+                            <ul class="task-list bullet-list">
+                                {% for item in task.get('items', []) %}
+                                <li class="task-item">
+                                    <span class="item-text">{{ item.get('html', item.get('text', ''))|safe }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        {% elif marker == 'numbered' %}
+                            <ol class="task-list numbered-list">
+                                {% for item in task.get('items', []) %}
+                                <li class="task-item">
+                                    <span class="item-text">{{ item.get('html', item.get('text', ''))|safe }}</span>
+                                </li>
+                                {% endfor %}
+                            </ol>
+                        {% else %}
+                            <ul class="task-list checkbox-list">
+                                {% for item in task.get('items', []) %}
+                                <li class="task-item">
+                                    <form action="/toggle/{{ task_id }}/{{ loop.index0 }}" method="post" style="display: inline; margin: 0;">
+                                        <input type="checkbox" onchange="this.form.submit()" {% if item.get('completed') %}checked{% endif %}>
+                                    </form>
+                                    <span class="item-text {% if item.get('completed') %}completed{% endif %}">{{ item.get('html', item.get('text', ''))|safe }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                    <form action="/delete/{{ task_id }}" method="post" style="margin-top: 10px;">
+                        <button type="submit" class="delete-btn">Delete</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+    <script>
+        const editor = document.querySelector('#editor');
+        const taskInput = document.querySelector('#task-input');
+        const markerTypeInput = document.querySelector('#marker-type-input');
+        const markerTypeSelect = document.querySelector('#markerType');
+        const form = document.querySelector('#new-task-form');
+        let currentMarkerType = 'checkbox';
+
+        form.addEventListener('submit', function(event) {
+            const html = editor.innerHTML.trim();
+            if (!html || html === '<br>') {
+                event.preventDefault();
+                alert('Please enter a task before adding.');
+                return;
+            }
+            taskInput.value = html;
+            markerTypeInput.value = currentMarkerType;
+        });
+
+        function formatText(command) {
+            document.execCommand(command, false, null);
+            editor.focus();
+        }
+
+        function applyFont(font) {
+            if (font) {
+                document.execCommand('fontName', false, font);
+                editor.focus();
+            }
+        }
+
+        function applySize(size) {
+            if (size) {
+                document.execCommand('fontSize', false, size);
+                editor.focus();
+            }
+        }
+
+        function setMarkerType(type) {
+            currentMarkerType = type;
+            markerTypeSelect.value = type;
+        }
+
+        function downloadTask() {
+            const html = editor.innerHTML.trim();
+            if (!html || html === '<br>') {
+                alert('Please enter text in the editor before downloading.');
+                return;
+            }
+            const content = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Task export</title></head><body>' + html + '</body></html>';
+            const blob = new Blob([content], { type: 'text/html' });
+            const anchor = document.createElement('a');
+            anchor.href = URL.createObjectURL(blob);
+            anchor.download = 'task-export.html';
+            anchor.click();
+            URL.revokeObjectURL(anchor.href);
+        }
+    </script>
+</body class="main-page">
+</html>

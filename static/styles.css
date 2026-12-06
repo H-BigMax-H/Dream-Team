@@ -1,0 +1,282 @@
+* {
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.main-page {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.header {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    background-image: var(--weather-bg);
+    background-size: cover;
+    background-position: center;
+    padding: 40px 20px;
+    border-radius: 6px;
+    text-align: right;
+}
+
+.header h1 {
+    color: white;
+    text-shadow: 10px 5px 2px rgba(0,0,0,0.7);
+}
+
+.weather-info {
+    color: rgb(217, 255, 0);
+    font-weight: bold;
+    -webkit-text-stroke: 1.5px black;
+    paint-order: stroke fill;
+}
+
+h1 {
+    text-align: center;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    align-items: center;
+}
+
+.toolbar button,
+.toolbar select {
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    background-color: white;
+    cursor: pointer;
+}
+.toolbar button:hover,
+.toolbar select:hover {
+    border-color: #888;
+}
+#new-task-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+form {
+    margin: 0;
+}
+.editor {
+    min-height: 140px;
+    border: 1px solid #ccc;
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 4px;
+    outline: none;
+    background: white;
+}
+.editor:empty:before {
+    content: attr(data-placeholder);
+    color: #888;
+}
+button[type="submit"] {
+    align-self: flex-start;
+    padding: 10px 24px;
+    font-size: 16px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+}
+button[type="submit"]:hover {
+    background-color: #45a049;
+}
+.task-card {
+    background-color: #f9f9f9;
+    margin-bottom: 10px;
+    padding: 16px;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.task-content {
+    font-size: 16px;
+    line-height: 1.5;
+}
+.task-card form {
+    margin-top: 12px;
+}
+.task-card form button {
+    background-color: #d9534f;
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    border-radius: 4px;
+}
+.task-card form button:hover {
+    background-color: #c9302c;
+}
+
+.logout-btn {
+    background-color: #03b5bb !important;
+    color: white !important;
+    border: none !important;
+    padding: 6px 14px !important;
+    cursor: pointer !important;
+    font-size: 14px !important;
+    border-radius: 4px !important;
+    text-decoration: none !important;
+}
+
+.logout-btn-wrap {
+    text-align: right;
+    margin-top: 8px;
+    margin-right: 8px;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    box-sizing: border-box;
+    padding-right: 8px;
+}
+
+/* Explicit delete button class to ensure red styling regardless of placement */
+.delete-btn {
+    background-color: #d9534f !important;
+    color: white !important;
+    border: none !important;
+    padding: 6px 14px !important;
+    cursor: pointer !important;
+    font-size: 14px !important;
+    border-radius: 4px !important;
+}
+.delete-btn:hover {
+    background-color: #c9302c !important;
+}
+
+/* ── Base list ── */
+.task-list {
+    margin: 6px 0;
+}
+
+/* ── BULLET LIST ── */
+ul.bullet-list {
+    list-style-type: disc;
+    padding-left: 24px;
+    margin: 0;
+}
+ul.bullet-list .task-item {
+    margin: 5px 0;
+    /* ensure bullet markers appear even if inner HTML contains block elements */
+    display: list-item;
+}
+
+ul.bullet-list .task-item .item-text {
+    display: inline;
+}
+
+/* ── NUMBERED LIST ── */
+ol.numbered-list {
+    list-style-type: decimal;
+    padding-left: 24px;
+    margin: 0;
+}
+ol.numbered-list .task-item {
+    margin: 5px 0;
+}
+
+/* ── CHECKBOX LIST ── */
+ul.checkbox-list {
+    list-style-type: none;
+    padding-left: 4px;
+}
+ul.checkbox-list .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 5px 0;
+}
+ul.checkbox-list .task-item input[type="checkbox"] {
+    cursor: pointer;
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.item-text {
+    flex: 1;
+}
+.item-text.completed {
+    text-decoration: line-through;
+    color: #888;
+}
+
+@media (max-width: 600px) {
+    .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .header h1 {
+        font-size: 24px;
+    }
+    .header {
+        width: auto;
+        margin-left: 0;
+    }
+}
+
+.auth-page {
+    background: linear-gradient(135deg, #ff0000, #0400ff);
+    min-height: 100vh;
+    width: 100%;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-page .auth-container {
+    max-width: 380px;
+    padding: 32px;
+    margin: 0;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    text-align: center;
+}
+
+.auth-page .auth-container input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin: 10px 0;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.auth-page .auth-container button {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.auth-page .auth-container button:hover {
+    background-color: #45a049;
+}
+
+@media (max-width: 600px) {
+    .auth-page .auth-container {
+        margin: 40px 16px;
+        padding: 24px;
+    }
+}
