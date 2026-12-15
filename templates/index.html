@@ -24,9 +24,9 @@
 </div>
     <main>
         <div class="toolbar">
-            <button type="button" onclick="formatText('bold')"><b>B</b></button>
-            <button type="button" onclick="formatText('italic')"><em>I</em></button>
-            <button type="button" onclick="formatText('underline')"><u>U</u></button>
+            <button type="button" data-cmd="bold" onclick="formatText('bold')"><b>B</b></button>
+            <button type="button" data-cmd="italic" onclick="formatText('italic')"><em>I</em></button>
+            <button type="button" data-cmd="underline" onclick="formatText('underline')"><u>U</u></button>
             <select onchange="applyFont(this.value)">
                 <option value="">Font</option>
                 <option value="Arial">Arial</option>
@@ -158,6 +158,22 @@
             anchor.click();
             URL.revokeObjectURL(anchor.href);
         }
+
+    function updateToolbarState() {
+        document.querySelectorAll('[data-cmd]').forEach(btn => {
+            const cmd = btn.dataset.cmd;
+            btn.classList.toggle('active', document.queryCommandState(cmd));
+        });
+    }
+
+    ['keyup', 'mouseup', 'focus'].forEach(evt => {
+        editor.addEventListener(evt, updateToolbarState);
+    });
+
+    document.querySelectorAll('.toolbar button[data-cmd]').forEach(btn => {
+        btn.addEventListener('mousedown', e => e.preventDefault());
+    });
+        
     </script>
 </body class="main-page">
 </html>

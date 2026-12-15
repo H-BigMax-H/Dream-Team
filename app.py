@@ -161,7 +161,10 @@ def register():
     if request.method == 'POST':
         username = request.form.get('username')
         password = request.form.get('password')
-        if username and password:
+        confirm_password = request.form.get('confirm_password')
+        if username and password and confirm_password:
+            if password != confirm_password:
+                return render_template('register.html', error="Passwords do not match.")
             password_hash = generate_password_hash(password)
             db = get_db()
             try:

@@ -51,11 +51,18 @@ h1 {
 .toolbar button,
 .toolbar select {
     padding: 8px 12px;
-    font-size: 14px;
+    font-size: 13px;
     border: 1px solid #ccc;
     background-color: white;
     cursor: pointer;
+    min-width: 32px;
 }
+
+.toolbar button.active {
+    background-color: #cde4ff;
+    border-color: #4a90d9;
+}
+
 .toolbar button:hover,
 .toolbar select:hover {
     border-color: #888;
