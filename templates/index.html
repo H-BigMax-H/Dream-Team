@@ -50,6 +50,7 @@
                 <option value="numbered">1. Numbered</option>
             </select>
             <button type="button" onclick="downloadTask()">Download</button>
+            <input type="text" id="task-search" placeholder="Search tasks">
             <div class="category-filter">
                 <a href="{{ url_for('home') }}" class="{{ 'active' if not current_category }}">All</a>
                 {% for cat in categories %}
@@ -125,6 +126,13 @@
         const markerTypeSelect = document.querySelector('#markerType');
         const form = document.querySelector('#new-task-form');
         let currentMarkerType = 'checkbox';
+        document.getElementById('task-search').addEventListener('input', function () {
+            const query = this.value.toLowerCase();
+            document.querySelectorAll('.task-card').forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
 
         form.addEventListener('submit', function(event) {
             const html = editor.innerHTML.trim();
