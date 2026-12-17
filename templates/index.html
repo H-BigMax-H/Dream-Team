@@ -50,9 +50,26 @@
                 <option value="numbered">1. Numbered</option>
             </select>
             <button type="button" onclick="downloadTask()">Download</button>
+            <div class="category-filter">
+                <a href="{{ url_for('home') }}" class="{{ 'active' if not current_category }}">All</a>
+                {% for cat in categories %}
+                <a href="{{ url_for('home', category=cat) }}" class="{{ 'active' if current_category == cat }}">{{ cat|capitalize }}</a>
+                {% endfor %}
+                <a href="{{ url_for('home', category='general') }}" class="{{ 'active' if current_category == 'general' }}">General</a>
+                <a href="{{ url_for('home', category='work') }}" class="{{ 'active' if current_category == 'work' }}">Work</a>
+                <a href="{{ url_for('home', category='study') }}" class="{{ 'active' if current_category == 'study' }}">Study</a>
+                <a href="{{ url_for('home', category='games') }}" class="{{ 'active' if current_category == 'games' }}">Games</a>
+                <a href="{{ url_for('home', category='health') }}" class="{{ 'active' if current_category == 'health' }}">Health</a>
+                <a href="{{ url_for('home', category='finances') }}" class="{{ 'active' if current_category == 'finances' }}">Finances</a>
+                <a href="{{ url_for('home', category='books') }}" class="{{ 'active' if current_category == 'books' }}">Books</a>
+                <a href="{{ url_for('home', category='films') }}" class="{{ 'active' if current_category == 'films' }}">Films</a>
+                <a href="{{ url_for('home', category='car') }}" class="{{ 'active' if current_category == 'car' }}">Car</a>
+                <a href="{{ url_for('home', category='shopping') }}" class="{{ 'active' if current_category == 'shopping' }}">Shopping</a>
+            </div>
         </div>
         <div class="main">
             <form id="new-task-form" action="/add" method="post">
+                <input type="text" name="category" placeholder="Category (e.g. work, study)" value="general">
                 <div id="editor" class="editor" contenteditable="true" data-placeholder="Enter a new task"></div>
                 <input type="hidden" name="task" id="task-input">
                 <input type="hidden" name="marker_type" id="marker-type-input" value="checkbox">

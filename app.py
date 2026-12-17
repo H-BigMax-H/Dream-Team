@@ -1,4 +1,5 @@
 from operator import index
+from unicodedata import category
 
 from flask import Flask, render_template, request, redirect, session, url_for, g
 from html.parser import HTMLParser
@@ -79,19 +80,37 @@ def init_db():
         "user_id INTEGER NOT NULL "
         ")"
     )
+    db.execute(
+    "CREATE TABLE IF NOT EXISTS tasks ("
+    "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+    "marker_type TEXT NOT NULL, "
+    "items TEXT NOT NULL, "
+    "category TEXT NOT NULL DEFAULT 'general', "
+    "user_id INTEGER NOT NULL "
+    ")"
+    )
     db.commit()
 
-def load_tasks():
+def load_tasks(category=None):
     db = get_db()
-    cursor = db.execute('SELECT id, marker_type, items FROM tasks WHERE user_id = ? ORDER BY id', (session.get('user_id'),))
+    if category:
+        cursor = db.execute(
+            'SELECT id, marker_type, items, category FROM tasks WHERE user_id = ? AND category = ? ORDER BY id',
+            (session.get('user_id'), category)
+        )
+    else:
+        cursor = db.execute(
+            'SELECT id, marker_type, items, category FROM tasks WHERE user_id = ? ORDER BY id',
+            (session.get('user_id'),)
+        )
     rows = cursor.fetchall()
     tasks = []
     for row in rows:
-        task_items = json.loads(row['items'])
         tasks.append({
             'id': row['id'],
             'marker_type': row['marker_type'],
-            'items': task_items,
+            'items': json.loads(row['items']),
+            'category': row['category'],
         })
     return tasks
 
@@ -122,11 +141,11 @@ def get_weather(date):
         'bg': bg
 }
 
-def add_task_to_db(marker_type, items, user_id):
+def add_task_to_db(marker_type, items, user_id, category='general'):
     db = get_db()
     db.execute(
-        'INSERT INTO tasks (marker_type, items, user_id) VALUES (?, ?, ?)',
-        (marker_type, json.dumps(items, ensure_ascii=False), user_id)
+        'INSERT INTO tasks (marker_type, items, category, user_id) VALUES (?, ?, ?, ?)',
+        (marker_type, json.dumps(items, ensure_ascii=False), category, user_id)
     )
     db.commit()
 
@@ -204,10 +223,14 @@ def home():
     if 'user_id' not in session:
         return redirect(url_for('login'))
     else:
-        tasks = load_tasks()
         today = date.today().isoformat()
         weather = get_weather(today)
-        return render_template('index.html', tasks=tasks, weather=weather)
+        category = request.args.get('category')
+        tasks = load_tasks(category)
+        db = get_db()
+        rows = db.execute('SELECT DISTINCT category FROM tasks WHERE user_id = ?', (session.get('user_id'),)).fetchall()
+        categories = [row['category'] for row in rows]
+        return render_template('index.html', tasks=tasks, weather=weather, current_category=category, categories=categories)
 
 
 @app.route('/add', methods=['POST'])
@@ -215,6 +238,7 @@ def add_task():
     task_html = request.form.get('task', '').strip()
     marker_type = request.form.get('marker_type', 'checkbox')
     user_id = session.get('user_id')
+    category = request.form.get('category', 'general').strip() or 'general'
     if 'user_id' not in session: 
         return redirect(url_for('login'))
     if task_html:
@@ -222,7 +246,7 @@ def add_task():
         if not items:
             text = extract_text_from_html(task_html)
             items = [{'text': text, 'html': task_html, 'completed': False}]
-        add_task_to_db(marker_type, items, user_id)
+        add_task_to_db(marker_type, items, user_id, category)
     return redirect(url_for('home'))
 
 

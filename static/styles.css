@@ -48,6 +48,30 @@ h1 {
     align-items: center;
 }
 
+.category-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+.category-filter a {
+    padding: 4px 10px;
+    font-size: 13px;
+    border: 1px solid #4a90d9;
+    border-radius: 4px;
+    background-color: white;
+    color: #4a90d9;
+    text-decoration: none;
+}
+.category-filter a:hover {
+    background-color: #4a90d9;
+    color: white;
+}
+.category-filter a.active {
+    background-color: #4a90d9;
+    color: white;
+}
+
 .toolbar button,
 .toolbar select {
     padding: 8px 12px;
