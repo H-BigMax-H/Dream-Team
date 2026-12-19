@@ -19,9 +19,9 @@
         </div>
         {% endif %}
     </header>
-<div class="logout-btn-wrap">
-    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
-</div>
+        <div class="logout-btn-wrap">
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </div>
     <main>
         <div class="toolbar">
             <button type="button" data-cmd="bold" onclick="formatText('bold')"><b>B</b></button>
@@ -56,16 +56,6 @@
                 {% for cat in categories %}
                 <a href="{{ url_for('home', category=cat) }}" class="{{ 'active' if current_category == cat }}">{{ cat|capitalize }}</a>
                 {% endfor %}
-                <a href="{{ url_for('home', category='general') }}" class="{{ 'active' if current_category == 'general' }}">General</a>
-                <a href="{{ url_for('home', category='work') }}" class="{{ 'active' if current_category == 'work' }}">Work</a>
-                <a href="{{ url_for('home', category='study') }}" class="{{ 'active' if current_category == 'study' }}">Study</a>
-                <a href="{{ url_for('home', category='games') }}" class="{{ 'active' if current_category == 'games' }}">Games</a>
-                <a href="{{ url_for('home', category='health') }}" class="{{ 'active' if current_category == 'health' }}">Health</a>
-                <a href="{{ url_for('home', category='finances') }}" class="{{ 'active' if current_category == 'finances' }}">Finances</a>
-                <a href="{{ url_for('home', category='books') }}" class="{{ 'active' if current_category == 'books' }}">Books</a>
-                <a href="{{ url_for('home', category='films') }}" class="{{ 'active' if current_category == 'films' }}">Films</a>
-                <a href="{{ url_for('home', category='car') }}" class="{{ 'active' if current_category == 'car' }}">Car</a>
-                <a href="{{ url_for('home', category='shopping') }}" class="{{ 'active' if current_category == 'shopping' }}">Shopping</a>
             </div>
         </div>
         <div class="main">
@@ -116,6 +106,15 @@
                     </form>
                 </div>
                 {% endfor %}
+                <div class="pagination">
+                    {% if page > 1 %}
+                        <a href="{{ url_for('home', category=current_category, page=page-1) }}">Previous</a>
+                    {% endif %}
+                    <span>Page {{ page }} of {{ total_pages }}</span>
+                    {% if page < total_pages %}
+                        <a href="{{ url_for('home', category=current_category, page=page+1) }}">Next</a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </main>
@@ -134,6 +133,18 @@
             });
         });
 
+        editor.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                e.preventDefault();
+                form.requestSubmit();
+                return;
+            }
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.execCommand('insertHTML', false, '<br>&#8203;');
+            }
+        });
+        
         form.addEventListener('submit', function(event) {
             const html = editor.innerHTML.trim();
             if (!html || html === '<br>') {

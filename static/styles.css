@@ -101,6 +101,9 @@ form {
     margin: 0;
 }
 .editor {
+    overflow-wrap: break-word;
+    word-break: break-word;
+    white-space: pre-wrap;
     min-height: 140px;
     border: 1px solid #ccc;
     padding: 10px;
@@ -136,10 +139,14 @@ button[type="submit"]:hover {
 .task-content {
     font-size: 16px;
     line-height: 1.5;
+    overflow-wrap: break-word;
+    word-break: break-word;
 }
+
 .task-card form {
     margin-top: 12px;
 }
+
 .task-card form button {
     background-color: #d9534f;
     color: white;
@@ -149,6 +156,7 @@ button[type="submit"]:hover {
     font-size: 14px;
     border-radius: 4px;
 }
+
 .task-card form button:hover {
     background-color: #c9302c;
 }
@@ -172,6 +180,17 @@ button[type="submit"]:hover {
     margin-left: calc(50% - 50vw);
     box-sizing: border-box;
     padding-right: 8px;
+}
+
+.pagination {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 16px 0;
+}
+.pagination a {
+    color: #4a90d9;
+    text-decoration: none;
 }
 
 /* Explicit delete button class to ensure red styling regardless of placement */
@@ -238,7 +257,11 @@ ul.checkbox-list .task-item input[type="checkbox"] {
 
 .item-text {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
 }
+
 .item-text.completed {
     text-decoration: line-through;
     color: #888;

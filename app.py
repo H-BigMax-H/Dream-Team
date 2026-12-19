@@ -36,7 +36,7 @@ def extract_text_from_html(html):
 
 def split_html_by_lines(html_content):
     """Split HTML content by line breaks, preserving formatting within each line."""
-    html_content = re.sub(r'<br\s*/?>', '###LINE_BREAK###', html_content)
+    html_content = re.sub(r'<br\s*/?>', '###LINE_BREAK###', html_content, flags=re.IGNORECASE)
     segments = html_content.split('###LINE_BREAK###')
     items = []
 
@@ -91,17 +91,19 @@ def init_db():
     )
     db.commit()
 
-def load_tasks(category=None):
+def load_tasks(category=None, page=1, per_page=5):
     db = get_db()
     if category:
+        offset = (page - 1) * per_page
         cursor = db.execute(
-            'SELECT id, marker_type, items, category FROM tasks WHERE user_id = ? AND category = ? ORDER BY id',
-            (session.get('user_id'), category)
+            'SELECT id, marker_type, items, category FROM tasks WHERE user_id = ? AND category = ? ORDER BY id DESC LIMIT ? OFFSET ?',
+            (session.get('user_id'), category, per_page, offset)
         )
     else:
+        offset = (page - 1) * per_page
         cursor = db.execute(
-            'SELECT id, marker_type, items, category FROM tasks WHERE user_id = ? ORDER BY id',
-            (session.get('user_id'),)
+            'SELECT id, marker_type, items, category FROM tasks WHERE user_id = ? ORDER BY id DESC LIMIT ? OFFSET ?',
+            (session.get('user_id'), per_page, offset)
         )
     rows = cursor.fetchall()
     tasks = []
@@ -222,15 +224,23 @@ def logout():
 def home():
     if 'user_id' not in session:
         return redirect(url_for('login'))
+    category = request.args.get('category')
+    page = request.args.get('page', 1, type=int)
+    per_page = 5
+    db = get_db()
+    if category:
+        total = db.execute('SELECT COUNT(*) FROM tasks WHERE user_id = ? AND category = ?', (session.get('user_id'), category)).fetchone()[0]
     else:
-        today = date.today().isoformat()
-        weather = get_weather(today)
-        category = request.args.get('category')
-        tasks = load_tasks(category)
-        db = get_db()
-        rows = db.execute('SELECT DISTINCT category FROM tasks WHERE user_id = ?', (session.get('user_id'),)).fetchall()
-        categories = [row['category'] for row in rows]
-        return render_template('index.html', tasks=tasks, weather=weather, current_category=category, categories=categories)
+        total = db.execute('SELECT COUNT(*) FROM tasks WHERE user_id = ?', (session.get('user_id'),)).fetchone()[0]
+    total_pages = max(1, (total + per_page - 1) // per_page)
+    tasks = load_tasks(category, page, per_page)
+    today = date.today().isoformat()
+    weather = get_weather(today)
+    rows = db.execute('SELECT DISTINCT category FROM tasks WHERE user_id = ?', (session.get('user_id'),)).fetchall()
+    categories = [row['category'] for row in rows]
+    return render_template('index.html', tasks=tasks, weather=weather,
+                           current_category=category, categories=categories,
+                           page=page, total_pages=total_pages)
 
 
 @app.route('/add', methods=['POST'])
