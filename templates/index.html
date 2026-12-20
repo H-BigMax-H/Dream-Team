@@ -11,13 +11,16 @@
     <header class="header" style="--weather-bg: url('{{ url_for('static', filename=weather.bg) }}');">
         <h1>To-Do List Manager</h1>
         <div class="weather-info">
-        {% if weather.message %}
-            <p>{{ weather.message }}</p>
-        {% else %}
-            <p>Weather for today: {{ weather.temp }}°C</p>
-            <p> Precipitation: {{ weather.precip }}mm</p>
+            {% if weather.message %}
+                <p>{{ weather.message }}</p>
+            {% else %}
+                <p>Weather for today: {{ weather.temp }}°C</p>
+                <p>Precipitation: {{ weather.precip }}mm</p>
+                <p>Humidity: {{ weather.humid }}%</p>
+                <p>Wind speed: {{ weather.wind_speed }} km/h</p>
+                <p>Wind direction: {{ weather.wind_direction }}</p>
+            {% endif %}
         </div>
-        {% endif %}
     </header>
         <div class="logout-btn-wrap">
             <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
@@ -211,5 +214,5 @@
     });
         
     </script>
-</body class="main-page">
+</body>
 </html>

@@ -1,6 +1,3 @@
-from operator import index
-from unicodedata import category
-
 from flask import Flask, render_template, request, redirect, session, url_for, g
 from html.parser import HTMLParser
 import re
@@ -73,14 +70,6 @@ def init_db():
         ")"
     )
     db.execute(
-        "CREATE TABLE IF NOT EXISTS tasks ("
-        "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-        "marker_type TEXT NOT NULL, "
-        "items TEXT NOT NULL, "
-        "user_id INTEGER NOT NULL "
-        ")"
-    )
-    db.execute(
     "CREATE TABLE IF NOT EXISTS tasks ("
     "id INTEGER PRIMARY KEY AUTOINCREMENT, "
     "marker_type TEXT NOT NULL, "
@@ -121,18 +110,25 @@ def get_weather(date):
     params = {
         "latitude": 56.95295,
         "longitude": 24.106,
-        "daily": "temperature_2m_max,precipitation_sum",
+        "daily": "temperature_2m_max,precipitation_sum,relative_humidity_2m_max,windspeed_10m_max,winddirection_10m_dominant",
         "timezone": "Europe/Riga"
     }
+    WIND_DIRECTIONS = ['North', 'North-east', 'East', 'South-east', 'South', 'South-west', 'West', 'North-west']
     response = requests.get(url, params=params, timeout = 5)
     data = response.json()
     if 'daily' not in data:
-        return {'temp': None, 'precip': None, 'message': 'We do not know the weather, but for us it is always sunny', 'bg': 'sun.jpg'}
+        return {'temp': None, 'precip': None, 'humid': None, 'wind_speed': None, 'wind_direction': None, 'message': 'We do not know the weather, but for us it is always sunny', 'bg': 'sun.jpg'}
     index = data['daily']['time'].index(date)
     temp = data['daily']['temperature_2m_max'][index]
     precip = data['daily']['precipitation_sum'][index]
+    humid = data['daily'].get('relative_humidity_2m_max', [None])[index]
+    windspeed = data['daily'].get('windspeed_10m_max', [None])[index]
+    winddirection = data['daily'].get('winddirection_10m_dominant', [None])[index]
+    wind_dir = WIND_DIRECTIONS[round(winddirection / 45) % 8] if winddirection is not None else None
     if precip > 0 and temp < 0:
         bg = 'snow.gif'
+    elif humid is not None and humid > 75 and temp > 0:
+        bg = 'clouds.gif'
     elif precip > 0:
         bg = 'rain.gif'
     else:
@@ -140,6 +136,9 @@ def get_weather(date):
     return {
         'temp': temp,
         'precip': precip,
+        'humid': humid,
+        'wind_speed': windspeed,
+        'wind_direction': wind_dir,
         'bg': bg
 }
 
